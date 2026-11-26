@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">
+  <!-- 投票通知單（示意）：資料皆為虛構 -->
+  <rect x="14" y="14" width="332" height="212" fill="#1f1c18" opacity=".15"/>
+  <rect x="8" y="8" width="332" height="212" fill="#fffdf8" stroke="#1f1c18" stroke-width="2.5"/>
+  <rect x="8" y="8" width="332" height="40" fill="#23408e"/>
+  <text x="174" y="35" text-anchor="middle" font-size="19" font-weight="900" fill="#fffdf8" letter-spacing="3">投票通知單</text>
+  <!-- 撕線 -->
+  <path d="M250 48V220" stroke="#1f1c18" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <g font-size="13" fill="#675f53">
+    <text x="22" y="74">選舉人</text>
+    <text x="22" y="114">投票所</text>
+    <text x="22" y="167">投票時間</text>
+  </g>
+  <g font-weight="900" fill="#1f1c18">
+    <text x="22" y="94" font-size="18">王 小 明</text>
+    <text x="22" y="133" font-size="15">第 0123 投票所</text>
+    <text x="22" y="151" font-size="13">○○國小 一年三班教室</text>
+    <text x="22" y="186" font-size="15">11/28（六）08:00–16:00</text>
+  </g>
+  <rect x="22" y="196" width="214" height="18" fill="#f6d9d4"/>
+  <text x="30" y="209" font-size="11" font-weight="700" fill="#c4161c">請攜帶國民身分證 ‧ 手機請關機</text>
+  <!-- 右側存根 -->
+  <text x="295" y="74" text-anchor="middle" font-size="12" fill="#675f53">選舉人</text>
+  <text x="295" y="92" text-anchor="middle" font-size="12" fill="#675f53">名冊編號</text>
+  <text x="295" y="124" text-anchor="middle" font-size="26" font-weight="900" fill="#1f1c18">0457</text>
+  <g fill="#1f1c18">
+    <rect x="266" y="150" width="3" height="40"/><rect x="272" y="150" width="1.5" height="40"/><rect x="276" y="150" width="4" height="40"/><rect x="283" y="150" width="1.5" height="40"/><rect x="287" y="150" width="3" height="40"/><rect x="293" y="150" width="1.5" height="40"/><rect x="297" y="150" width="4" height="40"/><rect x="304" y="150" width="2" height="40"/><rect x="309" y="150" width="3" height="40"/><rect x="315" y="150" width="1.5" height="40"/><rect x="319" y="150" width="3" height="40"/>
+  </g>
+  <text x="295" y="208" text-anchor="middle" font-size="10" fill="#675f53">示意 ‧ 資料虛構</text>
+</svg>

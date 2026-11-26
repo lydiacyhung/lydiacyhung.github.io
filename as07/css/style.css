@@ -1,0 +1,612 @@
+/*
+  11/28 你手上有幾張票？—— 互動公報
+  視覺概念：選舉公報／印刷品
+  - 米白紙張、炭黑油墨、印泥紅（重點）、公報藍（輔助）
+  - 標題用明體（Noto Serif TC），內文用黑體（Noto Sans TC）
+  - 網點（halftone）、蓋章、虛線裁切線等印刷元素
+*/
+
+/* ===== 1. 顏色與字型變數 ===== */
+:root{
+  color-scheme: light;
+  --paper:  #f3ede0;   /* 紙張 */
+  --paper2: #e8dfcb;   /* 深一點的紙 */
+  --white:  #fffdf8;   /* 選票的白 */
+  --ink:    #1f1c18;   /* 油墨黑 */
+  --soft:   #675f53;   /* 次要文字 */
+  --red:    #c4161c;   /* 印泥紅 */
+  --red-bg: #f6d9d4;
+  --blue:   #23408e;   /* 公報藍 */
+  --blue-bg:#d9def0;
+  --green:  #2f6b3a;
+  --serif: "Noto Serif TC", "Songti TC", serif;
+  --sans:  "Noto Sans TC", system-ui, sans-serif;
+}
+
+*{ box-sizing: border-box; min-width: 0; }
+html{ scroll-behavior: smooth; }
+/* 章節跳轉時暫時鎖住捲動（JS 加上 .snap-locked）；scrollbar-gutter 讓捲軸位置不變，畫面不會左右跳 */
+html{ scrollbar-gutter: stable; }
+html.snap-locked, html.snap-locked body{ overflow: hidden; overscroll-behavior: none; }
+body{
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 20px/1.75 var(--sans);
+  overflow-x: clip;
+}
+/* 整頁加一點紙張雜訊（用 SVG 濾鏡產生，不需要圖片檔） */
+body::before{
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  opacity: .22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3{ font-family: var(--serif); font-weight: 900; line-height: 1.2; margin: 0 0 .5em; text-wrap: balance; }
+h1{ font-size: clamp(40px, 8vw, 88px); letter-spacing: -.01em; }
+h2{ font-size: clamp(32px, 5vw, 60px); }
+h3{ font-size: clamp(22px, 2.6vw, 30px); }
+p{ margin: 0 0 1em; max-width: 36em; }
+a{ color: var(--blue); }
+b, strong{ font-weight: 700; }
+.red{ color: var(--red); }
+.blue{ color: var(--blue); }
+.soft{ color: var(--soft); }
+.small{ font-size: 16px; line-height: 1.65; }
+.lead{ font-size: clamp(20px, 2.2vw, 25px); }
+
+/* ===== 2. 版面：每一章至少 100vh ===== */
+.chapter{
+  min-height: 100vh;
+  padding: clamp(64px, 9vw, 120px) max(5vw, 16px);
+  position: relative;
+  border-top: 2px solid var(--ink);
+}
+.chapter.alt{ background: var(--paper2); }
+.inner{ max-width: 1080px; margin: 0 auto; }
+.narrow{ max-width: 760px; margin: 0 auto; }
+
+/* 章節標籤：像公報的欄目名稱 */
+.kicker{
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--serif); font-weight: 700; font-size: 15px;
+  letter-spacing: .2em; margin-bottom: 18px;
+}
+.kicker .no{
+  background: var(--ink); color: var(--paper);
+  padding: 2px 10px; letter-spacing: .1em;
+}
+
+/* 虛線裁切線 */
+.cutline{ border: 0; border-top: 2px dashed var(--ink); margin: 40px 0; opacity: .5; }
+
+/* ===== 3. 按鈕與表單 ===== */
+button{
+  font: inherit; font-size: 18px; font-weight: 700;
+  min-height: 44px; padding: 8px 18px;
+  border: 2px solid var(--ink); border-radius: 0;
+  background: var(--white); color: var(--ink);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .1s, box-shadow .1s;
+}
+button:hover{ transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active{ transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
+  outline: 3px solid var(--blue); outline-offset: 3px;
+}
+button.on{ background: var(--ink); color: var(--paper); }
+button.primary{ background: var(--red); border-color: var(--ink); color: #fff; }
+button:disabled{ opacity: .35; cursor: not-allowed; transform: none; box-shadow: 3px 3px 0 var(--ink); }
+.btn-row{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+input[type=date]{
+  font: inherit; font-size: 20px; min-height: 52px; padding: 6px 14px;
+  border: 2px solid var(--ink); background: var(--white); color: var(--ink);
+}
+input[type=range]{ width: 100%; accent-color: var(--red); }
+
+/* ===== 4. 固定在上方的工具列：進度條＋音效開關 ===== */
+.topbar{
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px max(2vw, 12px);
+  background: var(--paper); border-bottom: 2px solid var(--ink);
+  font-size: 13px; font-weight: 700;
+}
+.topbar .title{ font-family: var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar button{ min-height: 32px; padding: 2px 10px; font-size: 13px; box-shadow: 2px 2px 0 var(--ink); }
+.progress{ position: absolute; left: 0; bottom: -2px; height: 4px; background: var(--red); width: 0; }
+.mystack{ display: none; gap: 3px; align-items: center; }
+.mystack.show{ display: flex; }
+.mystack i{ width: 10px; height: 14px; border: 1.5px solid var(--ink); background: var(--white); display: block; }
+.mystack i.ref{ border-color: var(--red); }
+
+/* ===== 5. 封面 ===== */
+.cover{
+  min-height: 100vh; padding: 90px max(5vw, 16px) 60px;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px; align-items: center;
+  /* 網點背景 */
+  background:
+    radial-gradient(circle, rgba(196,22,28,.18) 1.4px, transparent 1.6px) 0 0 / 14px 14px,
+    var(--paper);
+}
+.masthead{
+  border-top: 6px double var(--ink); border-bottom: 2px solid var(--ink);
+  padding: 6px 0; margin-bottom: 28px;
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-family: var(--serif); font-weight: 700; font-size: 14px; letter-spacing: .12em;
+}
+/* 「你手上有幾張票？」固定一行，字級跟著螢幕寬度縮放 */
+.cover h1 .one-line{ display: inline-block; white-space: nowrap; font-size: clamp(28px, 4.6vw, 64px); margin-top: .15em; }
+@media (max-width: 760px){ .cover h1 .one-line{ font-size: 8.5vw; } }
+.cover h1 .stamp-word{
+  display: inline-block; color: var(--red);
+  border: 5px solid var(--red); border-radius: 50%;
+  padding: 0 .15em; transform: rotate(-6deg);
+  animation: stampIn .5s .6s both cubic-bezier(.3,1.6,.6,1);
+}
+@keyframes stampIn{ from{ transform: scale(2.2) rotate(-6deg); opacity: 0; } }
+.cover-art svg{ width: 100%; height: auto; max-height: 72vh; }
+.fall{ animation: fall 3.6s ease-in infinite; transform-box: fill-box; }
+.fall.b{ animation-delay: 1.2s; } .fall.c{ animation-delay: 2.4s; }
+@keyframes fall{
+  0%{ transform: translateY(-40px) rotate(-8deg); opacity: 0; }
+  15%{ opacity: 1; }
+  65%{ transform: translateY(170px) rotate(4deg); opacity: 1; }
+  75%,100%{ transform: translateY(185px) rotate(0); opacity: 0; }
+}
+.scroll-hint{ margin-top: 28px; font-weight: 700; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob{ 50%{ transform: translateY(6px); } }
+
+/* ===== 6. 數字 ===== */
+.stats{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0; margin-top: 32px; border: 2px solid var(--ink); }
+.stat{ padding: 22px 20px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); background: var(--white); }
+.stat:nth-child(3n){ border-right: 0; }
+.stat:nth-last-child(-n+3){ border-bottom: 0; }
+.num{ font-family: var(--serif); font-weight: 900; font-size: clamp(32px, 4.6vw, 52px); line-height: 1.1; color: var(--blue); white-space: nowrap; }
+.stat.hot .num{ color: var(--red); }
+.stat p{ margin: 6px 0 0; font-size: 17px; color: var(--soft); }
+
+/* 九種公職清單 */
+.nine{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 8px; margin-top: 24px; padding: 0; list-style: none; counter-reset: n; }
+.nine li{ counter-increment: n; border: 1.5px solid var(--ink); padding: 8px 10px; background: var(--white); font-weight: 700; font-size: 17px; }
+.nine li::before{ content: counter(n); display: inline-block; width: 1.6em; color: var(--red); font-family: var(--serif); }
+
+/* ===== 插圖 figure ===== */
+.fig{ margin: 32px 0; }
+.fig img{ display: block; width: 100%; height: auto; border: 2px solid var(--ink); background: var(--white); box-shadow: 6px 6px 0 rgba(0,0,0,.15); }
+.fig figcaption{ margin-top: 10px; font-size: 16px; color: var(--soft); grid-column: 1 / -1; }
+.fig.pair{ display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; max-width: 760px; }
+.fig.pair img{ border: 0; background: none; box-shadow: none; }
+
+/* ===== 7. 查身分 ===== */
+#check p{ max-width: 40em; }
+#check > .inner > p{ font-size: clamp(20px, 2vw, 24px); }
+#check .form{ gap: 30px; }
+#check .primary{ font-size: 22px; padding: 12px 30px; }
+
+.form{ display: grid; gap: 22px; margin: 28px 0; }
+.form .q{ font-weight: 700; margin-bottom: 10px; display: block; font-size: clamp(20px, 2vw, 24px); }
+.choices{ display: flex; flex-wrap: wrap; gap: 10px; }
+.choices button{ font-size: clamp(17px, 1.6vw, 20px); padding: 10px 20px; }
+.result{ margin-top: 24px; padding: 24px; border: 2px solid var(--ink); background: var(--white); display: none; position: relative; }
+.result .big{ font-family: var(--serif); font-size: clamp(28px, 4.4vw, 44px); font-weight: 900; line-height: 1.2; margin-bottom: 8px; }
+.ballot-stack{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.mini-ballot{
+  width: 92px; min-height: 120px; padding: 8px 6px;
+  border: 1.5px solid var(--ink); background: var(--white);
+  font-size: 13px; font-weight: 700; line-height: 1.35; text-align: center;
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 2px 2px 0 rgba(0,0,0,.15);
+  animation: dealIn .4s both;
+}
+.mini-ballot .role{ font-size: 11px; color: var(--soft); font-weight: 400; }
+.mini-ballot.ref{ border-color: var(--red); color: var(--red); background: #fff7f5; }
+.mini-ballot.lit{ outline: 4px solid var(--red); outline-offset: 2px; transform: translateY(-6px); }
+.mini-ballot.lit2{ outline: 3px dashed var(--blue); outline-offset: 2px; }
+.mini-ballot{ transition: transform .25s, outline-color .25s; }
+@keyframes dealIn{ from{ transform: translateY(-30px) rotate(-6deg); opacity: 0; } }
+.demo-note{ display: inline-block; margin-top: 8px; font-size: 13px; padding: 2px 8px; background: var(--blue-bg); }
+
+/* ===== 8. 街道：這件事歸誰管 ===== */
+.street-wrap{ display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 24px; }
+.street{ border: 2px solid var(--ink); background: #dfe8ee; }
+.street svg{ display: block; width: 100%; height: auto; }
+.spot{ cursor: pointer; }
+.spot .ring{ fill: var(--red); stroke: #fff; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: pulse 1.8s infinite; }
+.spot.seen .ring{ fill: var(--ink); animation: none; }
+.spot:hover .shape, .spot:focus .shape{ filter: brightness(1.12); }
+.spot:focus{ outline: none; }
+.spot:focus .ring{ stroke: var(--blue); stroke-width: 5; }
+@keyframes pulse{ 50%{ transform: scale(1.25); } }
+.who{ border: 2px solid var(--ink); background: var(--white); padding: 20px; min-height: 260px; }
+.who h3{ margin-bottom: 6px; }
+.who .tag{ display: inline-block; padding: 2px 10px; margin: 0 6px 6px 0; font-weight: 700; font-size: 16px; border: 2px solid var(--red); color: var(--red); }
+.who .tag.sub{ border-style: dashed; border-color: var(--blue); color: var(--blue); }
+.found{ font-size: 16px; margin-top: 10px; color: var(--soft); }
+
+/* ---- 第三章 街道特效 ---- */
+.street-wrap{ position: relative; }
+.street{ position: relative; overflow: hidden; }
+.street svg *{ transform-box: fill-box; }
+.spot.seen .ring{ opacity: 0; }
+.fx{ opacity: 0; pointer-events: none; }
+
+/* ① 點了之後的動畫（JS 加上 .go，播完再拿掉） */
+#busShape.go{ animation: busGo 2.6s ease-in-out; }
+@keyframes busGo{ 0%{ transform: translateX(0); } 45%{ transform: translateX(620px); } 46%{ transform: translateX(-330px); } 100%{ transform: translateX(0); } }
+#truckShape.go{ animation: truckGo 3.2s ease-in-out; }
+@keyframes truckGo{ 0%,100%{ transform: translateX(0); } 35%,60%{ transform: translateX(90px); } }
+#truckShape.go #notes{ opacity: 1; }
+#truckShape.go .note{ animation: noteUp 1s ease-out infinite; }
+#truckShape.go .n2{ animation-delay: .33s; } #truckShape.go .n3{ animation-delay: .66s; }
+@keyframes noteUp{ from{ transform: translateY(0); opacity: 1; } to{ transform: translateY(-34px); opacity: 0; } }
+#flag{ transform-origin: left center; }
+#flag.go{ animation: flagUp 1.6s ease-out, flagWave .45s 1.6s 4 alternate ease-in-out; }
+@keyframes flagUp{ from{ transform: translateY(54px); } to{ transform: translateY(0); } }
+@keyframes flagWave{ from{ transform: skewY(0); } to{ transform: skewY(8deg) scaleX(.94); } }
+#councilStamp{ transform-origin: center; }
+#councilStamp.go{ animation: councilPop 2.8s both; }
+@keyframes councilPop{ 0%{ transform: scale(2.4) rotate(-14deg); opacity: 0; } 12%{ transform: scale(1) rotate(-8deg); opacity: 1; } 80%{ transform: scale(1) rotate(-8deg); opacity: 1; } 100%{ transform: scale(1) rotate(-8deg); opacity: 0; } }
+#mega.go{ animation: megaShow 4.5s both; }
+@keyframes megaShow{ 0%{ opacity: 0; transform: translateY(14px); } 8%,88%{ opacity: 1; transform: none; } 100%{ opacity: 0; } }
+#mega.go .wave{ animation: wave .9s infinite; }
+#mega.go .w2{ animation-delay: .15s; } #mega.go .w3{ animation-delay: .3s; }
+@keyframes wave{ 0%,100%{ opacity: .15; } 50%{ opacity: 1; } }
+.tree{ transform-origin: 50% 100%; }
+.spot.go .tree{ animation: sway 1.4s ease-in-out; }
+.spot.go .t2{ animation-delay: .12s; }
+@keyframes sway{ 20%{ transform: rotate(-6deg); } 50%{ transform: rotate(5deg); } 75%{ transform: rotate(-2deg); } }
+.leaf{ opacity: 0; }
+.spot.go .leaf{ animation: leafFall 2.2s ease-in both; }
+.spot.go .l2{ animation-delay: .3s; } .spot.go .l3{ animation-delay: .6s; }
+@keyframes leafFall{ 0%{ opacity: 1; transform: translate(0,0) rotate(0); } 100%{ opacity: 0; transform: translate(24px,80px) rotate(240deg); } }
+
+/* 路燈：點了變晚上、燈亮起 */
+#night{ opacity: 0; transition: opacity .8s; }
+#lampGlow{ opacity: 0; transition: opacity .8s; mix-blend-mode: screen; }
+#streetSvg.night #night{ opacity: .55; }
+#streetSvg.night #lampGlow{ opacity: .8; }
+#streetSvg.broken #lampGlow{ opacity: 0; }
+#streetSvg.broken #lampGlass{ fill: #8d8a84; }
+#streetSvg.broken #lampCrack{ opacity: 1; }
+
+/* ② 飛過去的選票與連線 */
+.flyer{ position: absolute; z-index: 30; pointer-events: none; overflow: hidden; animation: none !important; }
+.flyer span{ visibility: hidden; }
+.link-layer{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; overflow: visible; }
+.link-layer line{ stroke: var(--red); stroke-width: 2.5; stroke-dasharray: 7 6; animation: dash 1s linear infinite; }
+.link-layer circle{ fill: var(--red); }
+@keyframes dash{ to{ stroke-dashoffset: -26; } }
+
+/* ③ 已巡章與巡察員大章 */
+.seal{ animation: sealIn .35s both cubic-bezier(.3,1.6,.6,1); transform-origin: center; }
+@keyframes sealIn{ from{ transform: scale(2.4); opacity: 0; } }
+.patrol{
+  position: absolute; left: 50%; top: 50%; z-index: 25; pointer-events: none;
+  width: min(64%, 300px); aspect-ratio: 1; border-radius: 50%;
+  border: 8px double var(--red); color: var(--red); background: rgba(255,253,248,.88);
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  font-family: var(--serif); font-weight: 900; text-align: center;
+  transform: translate(-50%,-50%) rotate(-10deg);
+}
+.patrol span{ font-size: clamp(26px, 4vw, 40px); letter-spacing: .1em; }
+.patrol small{ font-size: 15px; letter-spacing: .1em; }
+.patrol.show{ display: flex; animation: patrolIn .5s both cubic-bezier(.3,1.6,.6,1); }
+@keyframes patrolIn{ from{ transform: translate(-50%,-50%) rotate(-10deg) scale(2.2); opacity: 0; } }
+.skip-link{ display: block; margin: 22px auto 4px; font-size: clamp(18px, 1.8vw, 22px); min-height: 60px; padding: 12px 32px; box-shadow: 5px 5px 0 var(--ink); }
+
+/* ④ 如果沒有人管 */
+.decay{ display: none; margin: 60px auto 0; padding: 56px 0 20px; border-top: 4px double var(--ink); text-align: center; max-width: 980px; }
+.decay-title{ color: var(--red); font-size: clamp(34px, 5vw, 60px); margin-bottom: 10px; }
+.decay .slider{ max-width: 720px; margin: 28px auto; font-size: 22px; }
+.decay .slider input[type=range]{ height: 28px; }
+.decay .vigs{ gap: 24px; margin: 28px 0 10px; }
+.decay .vig figcaption{ font-size: 17px; padding: 10px 14px 14px; }
+.decay .vig figcaption b{ font-size: 21px; }
+.decay .tag-lv{ font-size: 14px; padding: 1px 8px; }
+.decay-msg{ font-weight: 700; font-size: clamp(19px, 2vw, 24px); min-height: 2.6em; padding: 14px 18px; background: var(--paper2); margin: 10px 0; transition: background .3s, color .3s; }
+.decay p{ margin-left: auto; margin-right: auto; }
+.decay .slider label{ text-align: left; }
+/* 結語：整區最大、最強調 */
+.decay-quote{
+  font-family: var(--serif); font-weight: 900; line-height: 1.35;
+  font-size: clamp(32px, 5vw, 60px); letter-spacing: .02em;
+  margin: 36px auto 20px; padding: 32px 16px;
+  border-top: 4px double var(--ink); border-bottom: 4px double var(--ink);
+}
+.decay-quote .red{ border-bottom: 4px solid var(--red); }
+.decay-quote.hit{ animation: quoteHit .45s both cubic-bezier(.3,1.6,.6,1); background: var(--ink); color: #fff; }
+.decay-quote.hit .red{ color: #ff6b6b; border-color: #ff6b6b; }
+@keyframes quoteHit{ from{ transform: scale(1.25); opacity: .3; } }
+/* 鄰里狀況四格圖：.L4 良好、.L3 普通、.L2 惡化、.L1 停擺 */
+.vigs{ display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 12px 0 4px; }
+.vig{ margin: 0; border: 2px solid var(--ink); background: var(--white); }
+.vig svg{ display: block; width: 100%; height: auto; border-bottom: 2px solid var(--ink); }
+.vig figcaption{ padding: 6px 8px 8px; font-size: 13px; line-height: 1.5; }
+.vig figcaption b{ font-family: var(--serif); font-size: 15px; margin-right: 6px; }
+.vig .vt{ display: block; margin-top: 2px; }
+.tag-lv{ display: inline-block; font-size: 11px; font-weight: 700; padding: 0 6px; color: #fff; vertical-align: 2px; }
+.L4 .tag-lv{ background: var(--green); } .L4 .tag-lv::after{ content: "良好"; }
+.L3 .tag-lv{ background: var(--blue); }  .L3 .tag-lv::after{ content: "普通"; }
+.L2 .tag-lv{ background: #b5651d; }      .L2 .tag-lv::after{ content: "惡化"; }
+.L1 .tag-lv{ background: var(--red); }   .L1 .tag-lv::after{ content: "停擺"; }
+.vig .s-g, .vig .s-n, .vig .s-b, .vig .s-w{ display: none; }
+.L4 .vig .s-g, .L3 .vig .s-n, .L2 .vig .s-b, .L1 .vig .s-w{ display: inline; }
+.vig .flies circle{ fill: #1f1c18; animation: buzz .4s infinite alternate; }
+.L3 .vig .glow.s-n{ animation: flicker 1.2s infinite; }
+@keyframes flicker{ 0%,100%{ opacity: .5; } 45%{ opacity: .5; } 50%{ opacity: .05; } 55%{ opacity: .45; } 70%{ opacity: .1; } }
+.L4 .vig .truck{ animation: drive 3s ease-in-out infinite alternate; }
+@keyframes drive{ from{ transform: translateX(-34px); } to{ transform: translateX(30px); } }
+.L4 .vig .bus{ animation: arrive 2.4s ease-out infinite; }
+@keyframes arrive{ 0%{ transform: translateX(-90px); } 60%,100%{ transform: translateX(0); } }
+.L1 .vig .treeTop, .L2 .vig .treeTop{ fill: #6b5a3a; }
+.vig svg *{ transition: opacity .3s; }
+
+#trash .bag, #waiting .wp, #flies{ opacity: 0; transition: opacity .4s; }
+#trash .bag.on, #waiting .wp.on, #flies.on{ opacity: 1; }
+#flies.on .fly{ animation: buzz .5s infinite alternate; }
+#flies .f2{ animation-delay: .2s; } #flies .f3{ animation-delay: .35s; }
+@keyframes buzz{ from{ transform: translate(-4px,2px); } to{ transform: translate(5px,-4px); } }
+#busShape.gone{ transform: translateX(-340px); transition: transform 1.2s ease-in; }
+#flag.down{ transform: translateY(34px) rotate(24deg); transition: transform 1s; }
+#grime{ transition: opacity .3s; }
+
+/* ===== 9. 出門檢查包 ===== */
+.items{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 24px 0; }
+.item{ display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; height: auto; font-size: 17px; }
+.item svg{ width: 56px; height: 56px; }
+.item.ok{ background: #e5efe2; } .item.no{ background: var(--red-bg); }
+.feedback{ min-height: 84px; padding: 16px 18px; border-left: 8px solid var(--blue); background: var(--white); }
+
+/* ===== 10. 捲動敘事：一張選票的旅程（主角「你」跟著捲動走） ===== */
+.scrolly{ display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 36px; max-width: 1320px; margin: 0 auto; padding: 0 max(3vw, 16px); }
+.scrolly-graphic{ position: sticky; top: 0; height: 100vh; display: flex; align-items: center; justify-content: center; padding-top: 40px; }
+.scrolly-graphic svg{ width: 100%; height: auto; max-height: 86vh; border: 2px solid var(--ink); background: var(--white); box-shadow: 8px 8px 0 rgba(0,0,0,.15); }
+.scrolly-steps{ padding: 30vh 0 40vh; }
+.step{ min-height: 90vh; display: flex; align-items: center; }
+.step .card{ background: var(--white); border: 2px solid var(--ink); padding: 28px 30px; box-shadow: 6px 6px 0 var(--ink); opacity: .35; transition: opacity .3s; }
+.step .card h3{ font-size: clamp(24px, 2.4vw, 32px); }
+.step .card p{ font-size: 19px; line-height: 1.75; }
+.step .card p.small{ font-size: 14px; }
+.step.active .card{ opacity: 1; }
+.step .card .time{ font-family: var(--serif); font-weight: 900; color: var(--red); font-size: 17px; letter-spacing: .1em; margin-bottom: 4px; }
+
+/* 場景物件：依照 .s1 ~ .s8 狀態切換（JS 把 class 加在 svg 上） */
+#journey g, #journey circle, #journey text, #journey rect{ transition: opacity .6s, transform .8s cubic-bezier(.5,0,.3,1); transform-box: fill-box; transform-origin: center; }
+#jGive, #jInset, #j-mark, #j-tool, #jDrop, #jSeal, #jCount, #jSign, #youBallots{ opacity: 0; }
+.s1 #jSign{ opacity: 1; transition-delay: .4s; }
+.s2 #jGive, .s2 #youBallots{ opacity: 1; }
+.s3 #jGive{ opacity: 0; }
+.s3 #jInset, .s3 #j-tool{ opacity: 1; }
+.s4 #j-tool{ animation: stampDown .9s both; }
+@keyframes stampDown{ 40%{ transform: translateY(78px); } 55%{ transform: translateY(78px); } 100%{ transform: translateY(0); } }
+.s4 #j-mark{ opacity: 1; transition-delay: .35s; }
+.s5 #j-tool{ opacity: 0; animation: none; }
+.s5 #j-mark{ opacity: 0; transition-delay: 0s; }
+.s5 #j-ballot{ transform: scaleY(.5); }
+.s6 #jInset{ opacity: 0; }
+.s6 #youBallots{ opacity: 0; transition-delay: .4s; }
+.s6 #jDrop{ animation: dropIn 1.3s .4s both; }
+@keyframes dropIn{ 0%{ opacity: 0; transform: translateY(0); } 15%{ opacity: 1; } 75%{ opacity: 1; transform: translateY(40px); } 100%{ opacity: 0; transform: translateY(48px); } }
+.s7 #jDrop{ animation: none; opacity: 0; }
+.s7 #jSeal{ opacity: 1; }
+.s8 #jSeal{ opacity: 0; }
+#journey #hourHand{ transform-box: view-box; transform-origin: 590px 100px; transition: transform 1.4s ease-in-out; }
+.s7 #hourHand{ transform: rotate(240deg); }
+#journey #jLid{ transform-box: view-box; transform-origin: 500px 288px; }
+.s8 #jLid{ transform: rotate(-40deg); }
+.s8 #jCount{ opacity: 1; }
+.s8 #jCount .o1{ transform: translate(-50px,-80px) rotate(-20deg); }
+.s8 #jCount .o2{ transform: translate(10px,-110px); }
+.s8 #jCount .o3{ transform: translate(60px,-80px) rotate(18deg); }
+
+/* 主角「你」：位置由 JS 依捲動設定，這裡只處理手、腳的動作 */
+#journey #you, #journey #you g, #journey #you path{ transition: none; transform-box: view-box; transform-origin: 0 0; }
+#journey #you #youArm{ transform-origin: 12px -96px; transition: transform .5s ease-out; }
+#journey #you #youBallots{ transition: opacity .5s; }
+.s1 #youArm{ transform: rotate(-60deg); }
+.s2 #youArm{ transform: rotate(-35deg); }
+.s3 #youArm{ transform: none; }
+.s6 #youArm{ transform: rotate(-75deg); }
+.s7 #youArm{ transform: none; }
+.s8 #youArm{ transform: rotate(-140deg); }
+#journey #you .leg.l{ transform-origin: -7px -42px; }
+#journey #you .leg.r{ transform-origin: 7px -42px; }
+#you.walking .leg.l{ animation: legSwing .36s infinite alternate ease-in-out; }
+#you.walking .leg.r{ animation: legSwing .36s infinite alternate-reverse ease-in-out; }
+@keyframes legSwing{ from{ transform: rotate(-24deg); } to{ transform: rotate(24deg); } }
+#you.walking #youBody{ animation: walkBob .18s infinite alternate; }
+@keyframes walkBob{ to{ translate: 0 -3px; } }
+
+/* ===== 11. 換你蓋章（模擬投票所）===== */
+.steps-bar{ display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 22px; padding: 0; list-style: none; counter-reset: s; }
+.steps-bar li{ padding: 4px 12px; border: 1.5px solid var(--ink); background: var(--white); font-size: 14px; font-weight: 700; color: var(--soft); }
+.steps-bar li.now{ background: var(--red); color: #fff; border-color: var(--red); }
+.steps-bar li.done{ color: var(--ink); text-decoration: line-through; }
+.booth{ display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ballot{
+  background: var(--white); color: #1d1d1f; padding: 18px;
+  border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 rgba(0,0,0,.18);
+  min-height: 300px;
+}
+.ballot h3{ margin: 0 0 2px; font-size: 22px; }
+.ballot .sub{ font-size: 13px; color: var(--soft); margin: 0 0 12px; }
+.ballot .row{ display: grid; grid-template-columns: 48px minmax(0,1fr) 76px; align-items: stretch; border: 1.5px solid var(--ink); border-bottom: 0; }
+.ballot .row:last-child{ border-bottom: 1.5px solid var(--ink); }
+.ballot .row span{ padding: 12px 10px; }
+.ballot .row .no{ font-family: var(--serif); font-weight: 900; font-size: 22px; text-align: center; border-right: 1.5px solid var(--ink); }
+.ballot .cell{
+  height: 68px; min-height: 0; padding: 0; position: relative;
+  border: 0; border-left: 1.5px solid var(--ink); background: none; box-shadow: none; transform: none;
+}
+.ballot .cell:hover{ background: #fff0ee; transform: none; box-shadow: none; }
+.stampmark{
+  position: absolute; inset: 9px; border: 3px solid var(--red); border-radius: 50%;
+  color: var(--red); font-family: var(--serif); font-weight: 900; font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+  animation: pop .25s;
+}
+@keyframes pop{ from{ transform: scale(1.8); opacity: 0; } }
+.side{ display: flex; flex-direction: column; gap: 14px; }
+.msg{ padding: 14px 16px; background: var(--white); border: 2px solid var(--ink); min-height: 76px; }
+.msg.warn{ border-color: var(--red); background: #fff2f0; }
+.urn{ width: 100%; max-width: 260px; }
+.done-box{ display: none; text-align: center; padding: 30px 0; }
+
+/* ===== 12. 有效票還是廢票 ===== */
+.quiz{ display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 36px; align-items: center; margin-top: 28px; }
+.quiz-card svg{ width: 100%; height: auto; display: block; filter: drop-shadow(6px 6px 0 rgba(0,0,0,.18)); }
+.quiz-card{ position: relative; padding-bottom: 64px; }
+.quiz-card .verdict{ top: auto; bottom: 0; transform: translateX(-50%) rotate(-8deg); }
+.verdict{
+  position: absolute; top: 102%; left: 50%; transform: translate(-50%,-50%) rotate(-12deg);
+  font-family: var(--serif); font-weight: 900; font-size: 40px; padding: 2px 16px;
+  border: 5px solid; background: rgba(255,253,248,.85); display: none; white-space: nowrap;
+}
+.verdict.valid{ color: var(--green); border-color: var(--green); }
+.verdict.invalid{ color: var(--red); border-color: var(--red); }
+.verdict.show{ display: block; animation: stampIn .35s both; }
+.quiz-meta{ font-weight: 700; color: var(--soft); margin-bottom: 8px; }
+.quiz-explain{ margin-top: 18px; padding: 16px 18px; background: var(--white); border-left: 8px solid var(--ink); display: none; }
+.quiz-explain.right{ border-color: var(--green); }
+.quiz-explain.wrong{ border-color: var(--red); }
+.law{ font-size: 16px; color: var(--soft); margin-top: 6px; }
+.quiz-end{ display: none; text-align: center; }
+.quiz-end .score{ font-family: var(--serif); font-size: clamp(56px, 10vw, 110px); font-weight: 900; color: var(--red); line-height: 1; }
+
+/* ===== 13. 開票：唱票記票 ===== */
+.count-wrap{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; align-items: start; margin-top: 24px; }
+.caller{ background: var(--white); border: 2px solid var(--ink); padding: 20px; text-align: center; }
+.caller svg{ width: 100%; max-width: 220px; height: auto; }
+.call-text{ font-family: var(--serif); font-size: clamp(30px, 4vw, 44px); font-weight: 900; min-height: 1.4em; margin: 8px 0; }
+.tally{ border: 2px solid var(--ink); background: var(--white); }
+.tally-head{ background: var(--ink); color: var(--paper); padding: 8px 14px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tally-row{
+  display: grid; grid-template-columns: 110px minmax(0,1fr) 52px; align-items: center;
+  border-top: 1.5px solid var(--ink); min-height: 76px; width: 100%;
+  background: none; box-shadow: none; padding: 0 10px; text-align: left; font-weight: 400;
+}
+.tally-row:hover{ background: #fff6f3; transform: none; box-shadow: none; }
+.tally-row:active{ transform: none; box-shadow: none; }
+.tally-row .cand{ font-weight: 900; font-family: var(--serif); font-size: 18px; }
+.tally-row .marks{ display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 0; }
+.tally-row .marks svg{ width: 34px; height: 34px; }
+.tally-row .marks path{ stroke: var(--red); stroke-width: 4; stroke-linecap: round; fill: none; }
+.tally-row .total{ font-family: var(--serif); font-weight: 900; font-size: 24px; text-align: right; }
+.tally-row.shake{ animation: shake .35s; background: var(--red-bg); }
+.tally-row.good{ background: #e5efe2; }
+@keyframes shake{ 25%{ transform: translateX(-6px); } 75%{ transform: translateX(6px); } }
+.tally-row.invalid-row .cand{ color: var(--soft); }
+.count-score{ margin-top: 14px; font-weight: 700; }
+
+/* 公投門檻 */
+.ref-calc{ margin-top: 30px; border: 2px solid var(--ink); background: var(--white); padding: 22px; }
+.slider{ margin: 16px 0; }
+.slider label{ display: flex; justify-content: space-between; font-weight: 700; }
+.bars{ margin-top: 18px; display: grid; gap: 10px; }
+.bar-line{ display: grid; grid-template-columns: 70px minmax(0, 1fr) 110px; gap: 10px; align-items: center; font-size: 15px; }
+.bar-track{ position: relative; height: 28px; background: var(--paper2); }
+.bar-fill{ position: absolute; left: 0; top: 0; bottom: 0; transition: width .2s; }
+.bar-fill.agree{ background: var(--blue); }
+.bar-fill.disagree{ background: var(--soft); }
+.threshold{ position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--red); }
+.threshold::after{ content: "門檻"; position: absolute; top: -20px; left: -12px; font-size: 12px; color: var(--red); font-weight: 700; white-space: nowrap; }
+.ref-result{ margin-top: 16px; font-weight: 700; font-size: 18px; padding: 10px 14px; border: 2px solid var(--ink); }
+.ref-result.pass{ background: var(--blue-bg); }
+.ref-result.fail{ background: var(--paper2); }
+
+/* ===== 14. 時間軸 ===== */
+.timeline{ list-style: none; margin: 28px 0 0; padding: 0; border-left: 4px solid var(--ink); }
+.timeline li{ position: relative; padding: 0 0 26px 26px; }
+.timeline li::before{ content: ""; position: absolute; left: -12px; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); border: 4px solid var(--red); }
+.timeline b{ display: block; font-family: var(--serif); color: var(--red); font-size: 21px; }
+
+/* ===== 15. 結語：你的票 ===== */
+.recap{ display: grid; gap: 12px; margin-top: 24px; }
+.recap-item{ display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 16px; align-items: center; padding: 14px 16px; background: var(--white); border: 1.5px solid var(--ink); }
+.recap-item .nm{ font-family: var(--serif); font-weight: 900; }
+.recap-item.ref{ border-color: var(--red); }
+
+/* ===== 16. AI 使用聲明（固定 100vh）===== */
+footer.ai{
+  height: 100vh; min-height: 100vh; overflow-y: auto;
+  background: var(--ink); color: #efe9dc;
+  padding: clamp(56px, 7vw, 90px) max(5vw, 16px) 40px;
+  border-top: 6px double var(--paper);
+}
+footer.ai h2{ color: #fff; }
+footer.ai a{ color: #a9b9ff; }
+footer.ai .kicker .no{ background: var(--red); color: #fff; }
+.ai-grid{ display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px 28px; margin-top: 20px; }
+.ai-grid section{ border-top: 2px solid #efe9dc; padding-top: 10px; }
+.ai-grid h3{ font-size: 18px; color: #fff; margin-bottom: 6px; }
+.ai-grid ul{ margin: 0; padding-left: 1.1em; font-size: 15px; line-height: 1.7; }
+.ai-grid li{ margin-bottom: 4px; }
+.sources{ font-size: 13px; line-height: 1.7; columns: 2; column-gap: 28px; padding-left: 1.1em; }
+.sources li{ break-inside: avoid; margin-bottom: 4px; }
+
+
+/* ===== 章節大標題卡：過場句 → 章號蓋章 → 標題逐字浮現 ===== */
+.ch-card{ min-height: calc(100vh - 60px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; margin-bottom: 4vh; }
+.bridge{ font-family: var(--serif); font-weight: 700; font-size: clamp(20px, 2.4vw, 28px); color: var(--soft); line-height: 1.6; margin: 0 auto 36px; padding-top: 18px; position: relative; opacity: 0; transform: translateY(16px); transition: opacity .8s, transform .8s; }
+.ch-stamp{ display: inline-block; opacity: 0; }
+.ch-stamp span{
+  display: inline-block; font-family: var(--serif); font-weight: 900; color: var(--red);
+  font-size: clamp(30px, 4vw, 48px); letter-spacing: .15em; padding: 6px 18px 6px 26px;
+  border: 5px double var(--red); transform: rotate(-6deg);
+}
+.ch-sub{ font-family: var(--serif); font-weight: 700; font-size: clamp(17px, 1.8vw, 21px); letter-spacing: .2em; margin: 22px 0 6px; opacity: 0; transition: opacity .6s .9s; }
+.ch-title{ font-size: clamp(30px, 5vw, 72px); line-height: 1.25; margin: 0 auto; }
+.bridge::before{ content: ""; position: absolute; top: 0; left: 50%; width: 48px; height: 4px; margin-left: -24px; background: var(--red); }
+.ch-title .ch{ display: inline-block; opacity: 0; transform: translateY(.4em); }
+.ch-card.in .bridge{ opacity: 1; transform: none; }
+.ch-card.in .ch-stamp{ opacity: 1; animation: chStamp .45s .5s both cubic-bezier(.3,1.6,.6,1); }
+@keyframes chStamp{ from{ transform: scale(2.6); opacity: 0; } to{ transform: scale(1); opacity: 1; } }
+.ch-card.in .ch-sub{ opacity: 1; }
+.ch-card.in .ch-title .ch{ animation: chIn .45s both; animation-delay: calc(1s + var(--i) * 55ms); }
+@keyframes chIn{ to{ opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce){
+  .bridge, .ch-stamp, .ch-sub, .ch-title .ch{ opacity: 1 !important; transform: none !important; }
+}
+
+/* ===== 17. 手機版 ===== */
+@media (max-width: 760px){
+  body{ font-size: 17px; }
+  .cover{ grid-template-columns: 1fr; padding-top: 70px; gap: 10px; }
+  .cover-art{ order: -1; max-width: 280px; margin: 0 auto; }
+  .stats{ grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(3n){ border-right: 2px solid var(--ink); }
+  .stat:nth-child(2n){ border-right: 0; }
+  .stat:nth-last-child(-n+3){ border-bottom: 2px solid var(--ink); }
+  .stat:nth-last-child(-n+2){ border-bottom: 0; }
+  .street-wrap, .booth, .quiz, .count-wrap, .ai-grid, .fig.pair{ grid-template-columns: 1fr; }
+  .fig.pair img{ max-width: 340px; }
+  .quiz-card{ max-width: 280px; margin: 0 auto; }
+  /* 捲動敘事：圖固定在上半部，文字卡片從下面滑過 */
+  .scrolly{ display: block; }
+  .scrolly-graphic{ height: 54vh; top: 40px; z-index: 1; background: var(--paper2); padding-top: 0; }
+  .scrolly-graphic svg{ max-height: 52vh; }
+  .step .card p{ font-size: 17px; }
+  .scrolly-steps{ position: relative; z-index: 2; padding-top: 0; margin-top: -10vh; }
+  .step{ min-height: 70vh; align-items: flex-end; }
+  .step .card{ opacity: .9; }
+  .tally-row{ grid-template-columns: 76px minmax(0,1fr) 40px; }
+  .recap-item{ grid-template-columns: 1fr; gap: 4px; }
+  .sources{ columns: 1; }
+  .topbar .title{ font-size: 12px; }
+}
+
+/* 減少動態效果：關掉動畫 */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation: none !important; transition: none !important; }
+  html{ scroll-behavior: auto; }
+}
+
+/* 標題卡下方內容的遮罩（數值由 JS 依捲動設定） */
+.veil{ will-change: filter, opacity; }
+footer.ai.locked{ overflow-y: hidden; }   /* 黑色區塊還沒滿版時，裡面的文字不能自己捲動 */
+.veil.shown{ will-change: auto; }
+@media (prefers-reduced-motion: reduce){ .veil{ filter: none !important; opacity: 1 !important; } }

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">
+  <!-- 開票現場（示意插圖）：唱票、記票、監察、民眾旁觀 -->
+  <defs>
+    <g id="pp">
+      <path d="M-18 0 V-64 Q-18 -80 0 -80 Q18 -80 18 -64 V0Z" fill="currentColor" stroke="#1f1c18" stroke-width="2.5"/>
+      <circle cx="0" cy="-94" r="13" fill="#f1c9a5" stroke="#1f1c18" stroke-width="2.5"/>
+      <path d="M-13 -97 Q0 -112 13 -97" fill="#1f1c18"/>
+    </g>
+    <!-- 背影 -->
+    <g id="back">
+      <path d="M-26 0 V-50 Q-26 -70 0 -70 Q26 -70 26 -50 V0Z" fill="currentColor" stroke="#1f1c18" stroke-width="2.5"/>
+      <circle cx="0" cy="-86" r="17" fill="#1f1c18"/>
+    </g>
+  </defs>
+  <!-- 教室牆面與地板 -->
+  <rect width="900" height="380" fill="#efe6d2"/>
+  <rect y="300" width="900" height="80" fill="#cfc7b6"/>
+  <path d="M0 300H900" stroke="#1f1c18" stroke-width="3"/>
+  <!-- 時鐘 16:30 -->
+  <circle cx="380" cy="64" r="30" fill="#fffdf8" stroke="#1f1c18" stroke-width="3"/>
+  <path d="M380 64 L365 72 M380 64 V40" stroke="#1f1c18" stroke-width="4" stroke-linecap="round"/>
+  <!-- 黑板上的計票紙 -->
+  <rect x="470" y="40" width="400" height="200" fill="#8a5a2b" stroke="#1f1c18" stroke-width="3"/>
+  <rect x="480" y="50" width="380" height="180" fill="#2f4a3a"/>
+  <rect x="500" y="62" width="340" height="156" fill="#fffdf8" stroke="#1f1c18" stroke-width="2"/>
+  <text x="670" y="86" text-anchor="middle" font-size="15" font-weight="900" fill="#1f1c18">計 票 紙（示意）</text>
+  <g stroke="#1f1c18" stroke-width="1.5"><path d="M500 96H840M500 136H840M500 176H840M686 96V218"/></g>
+  <g font-size="16" font-weight="900" fill="#1f1c18">
+    <text x="606" y="122">1號 甲</text><text x="606" y="162">2號 乙</text><text x="606" y="202">3號 丙</text>
+  </g>
+  <g font-size="24" font-weight="900" fill="#c4161c" letter-spacing="1">
+    <text x="694" y="126">正正一</text><text x="694" y="166">正正正丅</text><text x="694" y="206">正下</text>
+  </g>
+  <!-- 記票的人（舉手寫字） -->
+  <use href="#pp" transform="translate(470 300)" style="color:#23408e"/>
+  <path d="M484 228 L560 150" stroke="#1f1c18" stroke-width="9" stroke-linecap="round"/>
+  <path d="M484 228 L560 150" stroke="#23408e" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="562" cy="148" r="7" fill="#f1c9a5" stroke="#1f1c18" stroke-width="2"/>
+  <!-- 唱票的人（舉起選票） -->
+  <use href="#pp" transform="translate(300 300)" style="color:#fffdf8"/>
+  <path d="M314 226 L340 150" stroke="#1f1c18" stroke-width="9" stroke-linecap="round"/>
+  <path d="M314 226 L340 150" stroke="#fffdf8" stroke-width="5" stroke-linecap="round"/>
+  <g transform="rotate(6 340 120)">
+    <rect x="316" y="88" width="50" height="68" fill="#fffdf8" stroke="#1f1c18" stroke-width="2.5"/>
+    <path d="M320 110H362M320 132H362" stroke="#1f1c18" stroke-width="1.2"/>
+    <circle cx="352" cy="121" r="7" fill="none" stroke="#c4161c" stroke-width="2.5"/>
+  </g>
+  <circle cx="340" cy="152" r="7" fill="#f1c9a5" stroke="#1f1c18" stroke-width="2"/>
+  <!-- 對話框 -->
+  <path d="M120 40 H290 V100 H230 L250 126 L206 100 H120Z" fill="#fffdf8" stroke="#1f1c18" stroke-width="3"/>
+  <text x="205" y="80" text-anchor="middle" font-size="24" font-weight="900" fill="#c4161c">二號，一票！</text>
+  <!-- 監察員 -->
+  <use href="#pp" transform="translate(170 300) scale(.95)" style="color:#675f53"/>
+  <!-- 桌子與打開的票匭 -->
+  <rect x="100" y="244" width="320" height="16" fill="#8a5a2b" stroke="#1f1c18" stroke-width="3"/>
+  <path d="M116 260V300M404 260V300" stroke="#1f1c18" stroke-width="6"/>
+  <rect x="210" y="196" width="80" height="48" fill="#23408e" stroke="#1f1c18" stroke-width="3"/>
+  <rect x="210" y="184" width="80" height="12" fill="#23408e" stroke="#1f1c18" stroke-width="3" transform="rotate(-35 210 196)"/>
+  <rect x="130" y="230" width="40" height="14" fill="#fffdf8" stroke="#1f1c18" stroke-width="1.5"/>
+  <rect x="134" y="222" width="40" height="14" fill="#fffdf8" stroke="#1f1c18" stroke-width="1.5"/>
+  <!-- 角色標籤 -->
+  <g font-size="14" font-weight="900" fill="#fffdf8">
+    <rect x="270" y="314" width="60" height="24" fill="#c4161c"/><text x="300" y="331" text-anchor="middle">唱票</text>
+    <rect x="440" y="314" width="60" height="24" fill="#c4161c"/><text x="470" y="331" text-anchor="middle">記票</text>
+    <rect x="140" y="314" width="60" height="24" fill="#c4161c"/><text x="170" y="331" text-anchor="middle">監察</text>
+  </g>
+  <!-- 旁觀民眾（背影，前景）與圍繩 -->
+  <path d="M590 316 Q700 330 900 316" stroke="#c4161c" stroke-width="3" fill="none"/>
+  <path d="M590 300V380M900 300V380" stroke="#1f1c18" stroke-width="5"/>
+  <use href="#back" transform="translate(660 392)" style="color:#2f6b3a"/>
+  <use href="#back" transform="translate(730 400) scale(1.1)" style="color:#c4161c"/>
+  <use href="#back" transform="translate(810 392)" style="color:#e8dfcb"/>
+  <rect x="740" y="252" width="96" height="24" fill="#1f1c18"/>
+  <text x="788" y="269" text-anchor="middle" font-size="14" font-weight="900" fill="#fffdf8">民眾旁觀</text>
+</svg>

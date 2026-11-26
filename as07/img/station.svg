@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">
+  <!-- 投票所外觀（示意插圖）：設在國小教室的投票所，門口排隊 -->
+  <defs>
+    <!-- 人：腳在 y=0，高約 100 -->
+    <g id="pp">
+      <path d="M-16 0 V-60 Q-16 -76 0 -76 Q16 -76 16 -60 V0Z" fill="currentColor" stroke="#1f1c18" stroke-width="2.5"/>
+      <circle cx="0" cy="-89" r="12" fill="#f1c9a5" stroke="#1f1c18" stroke-width="2.5"/>
+      <path d="M-12 -92 Q0 -106 12 -92" fill="#1f1c18"/>
+    </g>
+  </defs>
+  <rect width="900" height="360" fill="#dfe8ee"/>
+  <circle cx="820" cy="58" r="30" fill="#f2c94c" opacity=".8"/>
+  <!-- 校舍 -->
+  <rect x="50" y="70" width="600" height="232" fill="#f2d7b6" stroke="#1f1c18" stroke-width="3"/>
+  <rect x="50" y="70" width="600" height="22" fill="#c4161c" stroke="#1f1c18" stroke-width="3"/>
+  <g fill="#bcd3e6" stroke="#1f1c18" stroke-width="2">
+    <rect x="80" y="110" width="60" height="44"/><rect x="170" y="110" width="60" height="44"/><rect x="260" y="110" width="60" height="44"/>
+    <rect x="350" y="110" width="60" height="44"/><rect x="440" y="110" width="60" height="44"/><rect x="530" y="110" width="60" height="44"/>
+    <rect x="470" y="200" width="60" height="44"/><rect x="560" y="200" width="60" height="44"/>
+  </g>
+  <path d="M50 176H650" stroke="#1f1c18" stroke-width="2"/>
+  <!-- 教室門（投票所入口） -->
+  <rect x="300" y="200" width="84" height="102" fill="#3a3630" stroke="#1f1c18" stroke-width="3"/>
+  <rect x="304" y="204" width="76" height="98" fill="#56504a"/>
+  <rect x="310" y="184" width="64" height="16" fill="#fffdf8" stroke="#1f1c18" stroke-width="1.5"/>
+  <text x="342" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="#1f1c18">一年三班</text>
+  <!-- 牆上布條 -->
+  <rect x="78" y="158" width="190" height="40" fill="#fffdf8" stroke="#23408e" stroke-width="3"/>
+  <text x="173" y="185" text-anchor="middle" font-size="19" font-weight="900" fill="#23408e" letter-spacing="2">投票所入口 →</text>
+  <!-- 門口立牌 -->
+  <path d="M440 300 L452 242 M538 300 L526 242" stroke="#1f1c18" stroke-width="4"/>
+  <rect x="408" y="186" width="162" height="64" fill="#fffdf8" stroke="#c4161c" stroke-width="4"/>
+  <text x="489" y="216" text-anchor="middle" font-size="20" font-weight="900" fill="#c4161c">第 0123 投票所</text>
+  <text x="489" y="239" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1c18">投票時間 08:00–16:00</text>
+  <!-- 地面 -->
+  <rect y="300" width="900" height="60" fill="#cfc7b6"/>
+  <path d="M0 300H900" stroke="#1f1c18" stroke-width="3"/>
+  <!-- 排隊的人 -->
+  <use href="#pp" x="0" y="0" transform="translate(286 312)" style="color:#23408e"/>
+  <use href="#pp" transform="translate(246 314)" style="color:#c4161c"/>
+  <use href="#pp" transform="translate(206 312) scale(.9)" style="color:#e8dfcb"/>
+  <use href="#pp" transform="translate(166 316)" style="color:#2f6b3a"/>
+  <use href="#pp" transform="translate(124 314) scale(1.05)" style="color:#675f53"/>
+  <use href="#pp" transform="translate(84 316) scale(.8)" style="color:#f2c94c"/>
+  <!-- 工作人員（背心） -->
+  <use href="#pp" transform="translate(400 316)" style="color:#fffdf8"/>
+  <path d="M386 254 H414 V300 H386Z" fill="#f2c94c" opacity=".9" stroke="#1f1c18" stroke-width="2"/>
+  <text x="400" y="284" text-anchor="middle" font-size="10" font-weight="900" fill="#1f1c18">選務</text>
+  <!-- 樹與 30 公尺告示 -->
+  <rect x="742" y="210" width="12" height="92" fill="#8a5a2b"/>
+  <circle cx="748" cy="186" r="52" fill="#4f8a4a" stroke="#1f1c18" stroke-width="3"/>
+  <circle cx="790" cy="218" r="30" fill="#6fa461" stroke="#1f1c18" stroke-width="3"/>
+  <path d="M670 300V232" stroke="#1f1c18" stroke-width="4"/>
+  <rect x="610" y="200" width="120" height="40" fill="#fffdf8" stroke="#1f1c18" stroke-width="2.5"/>
+  <text x="670" y="217" text-anchor="middle" font-size="11" font-weight="900" fill="#c4161c">投票所 30 公尺內</text>
+  <text x="670" y="233" text-anchor="middle" font-size="11" font-weight="900" fill="#c4161c">禁止競選活動</text>
+</svg>
